@@ -201,7 +201,6 @@ under the License.
                 <dependency>org.apache.maven.resolver:maven-resolver-connector-basic</dependency>
                 <dependency>org.apache.maven.resolver:maven-resolver-transport-file</dependency>
                 <dependency>org.apache.maven.resolver:maven-resolver-transport-http</dependency>
-                <dependency>org.slf4j:slf4j-simple</dependency>
               </ignoredUnusedDeclaredDependencies>
             </configuration>
           </execution>

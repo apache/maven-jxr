@@ -116,7 +116,6 @@ under the License.
             </goals>
             <configuration>
               <failOnWarning>true</failOnWarning>
-              <ignoredDependencies>org.slf4j:slf4j-simple:*</ignoredDependencies>
             </configuration>
           </execution>
         </executions>
