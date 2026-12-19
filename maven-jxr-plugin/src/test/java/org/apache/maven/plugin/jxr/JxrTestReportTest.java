@@ -20,9 +20,9 @@ package org.apache.maven.plugin.jxr;
 
 import javax.inject.Inject;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import org.apache.maven.api.plugin.testing.Basedir;
@@ -65,18 +65,18 @@ class JxrTestReportTest {
     void sourceDir(JxrTestReport mojo) throws Exception {
         mojo.execute();
 
-        File xrefTestDir = getTestFile("target/site/xref-test");
+        Path xrefTestDir = getTestFile("target/site/xref-test").toPath();
 
         // check if the jxr docs were generated
-        assertTrue(new File(xrefTestDir, "testsourcedir/test/AppSampleTest.html").exists());
-        assertTrue(new File(xrefTestDir, "testsourcedir/test/AppTest.html").exists());
-        assertTrue(new File(xrefTestDir, "testsourcedir/test/package-frame.html").exists());
-        assertTrue(new File(xrefTestDir, "testsourcedir/test/package-summary.html").exists());
-        assertTrue(new File(xrefTestDir, "allclasses-frame.html").exists());
-        assertTrue(new File(xrefTestDir, "index.html").exists());
-        assertTrue(new File(xrefTestDir, "overview-frame.html").exists());
-        assertTrue(new File(xrefTestDir, "overview-summary.html").exists());
-        assertTrue(new File(xrefTestDir, "stylesheet.css").exists());
+        assertTrue(Files.exists(xrefTestDir.resolve("testsourcedir/test/AppSampleTest.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("testsourcedir/test/AppTest.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("testsourcedir/test/package-frame.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("testsourcedir/test/package-summary.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("allclasses-frame.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("index.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("overview-frame.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("overview-summary.html")));
+        assertTrue(Files.exists(xrefTestDir.resolve("stylesheet.css")));
 
         // check if there's a link to the javadoc files
         String str = readFile(xrefTestDir, "testsourcedir/test/AppSampleTest.html");
@@ -89,7 +89,7 @@ class JxrTestReportTest {
     /**
      * Read the contents of the specified file object into a string.
      */
-    private String readFile(File xrefTestDir, String fileName) throws IOException {
-        return new String(Files.readAllBytes(xrefTestDir.toPath().resolve(fileName)));
+    private String readFile(Path xrefTestDir, String fileName) throws IOException {
+        return new String(Files.readAllBytes(xrefTestDir.resolve(fileName)));
     }
 }
