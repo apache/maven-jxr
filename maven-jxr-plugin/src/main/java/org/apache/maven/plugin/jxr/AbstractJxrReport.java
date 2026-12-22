@@ -29,6 +29,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.jxr.JXR;
@@ -42,7 +44,6 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.reporting.AbstractMavenReport;
 import org.apache.maven.reporting.MavenReportException;
-import org.codehaus.plexus.languages.java.version.JavaVersion;
 import org.codehaus.plexus.util.FileUtils;
 import org.codehaus.plexus.util.StringUtils;
 
@@ -54,6 +55,8 @@ import org.codehaus.plexus.util.StringUtils;
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton</a>
  */
 public abstract class AbstractJxrReport extends AbstractMavenReport {
+
+    private static final Pattern MAJOR_VERSION = Pattern.compile("(?:1\\.)?(\\d+)");
 
     @Parameter(defaultValue = "${session}", readonly = true, required = true)
     private MavenSession session;
@@ -135,7 +138,7 @@ public abstract class AbstractJxrReport extends AbstractMavenReport {
     /**
      * Version of the Javadoc templates to use.
      */
-    private JavaVersion javadocTemplatesVersion;
+    private int javadocTemplatesVersion;
 
     /**
      * Compiles the list of directories which contain source files that will be included in the JXR report generation.
@@ -316,9 +319,9 @@ public abstract class AbstractJxrReport extends AbstractMavenReport {
                 getLog().warn("An error occured while copying the stylesheet to the target directory", e);
             }
         } else {
-            if (javadocTemplatesVersion.isAtLeast("1.8")) {
+            if (javadocTemplatesVersion >= 8) {
                 copyResources(targetDirectory, "jdk8/", "stylesheet.css");
-            } else if (javadocTemplatesVersion.isAtLeast("1.7")) {
+            } else if (javadocTemplatesVersion >= 7) {
                 String[] jdk7Resources = {
                     "stylesheet.css",
                     "resources/background.gif",
@@ -327,9 +330,9 @@ public abstract class AbstractJxrReport extends AbstractMavenReport {
                     "resources/titlebar_end.gif"
                 };
                 copyResources(targetDirectory, "jdk7/", jdk7Resources);
-            } else if (javadocTemplatesVersion.isAtLeast("1.6")) {
+            } else if (javadocTemplatesVersion >= 6) {
                 copyResources(targetDirectory, "jdk6/", "stylesheet.css");
-            } else if (javadocTemplatesVersion.isAtLeast("1.4")) {
+            } else if (javadocTemplatesVersion >= 4) {
                 copyResources(targetDirectory, "jdk4/", "stylesheet.css");
             } else {
                 // Fallback to the original stylesheet
@@ -407,14 +410,14 @@ public abstract class AbstractJxrReport extends AbstractMavenReport {
     private String getTemplateDir() {
         // Check if overridden
         if (templateDir == null || templateDir.isEmpty()) {
-            if (javadocTemplatesVersion.isAtLeast("1.8")) {
+            if (javadocTemplatesVersion >= 8) {
                 return "templates/jdk8";
-            } else if (javadocTemplatesVersion.isAtLeast("1.7")) {
+            } else if (javadocTemplatesVersion >= 7) {
                 return "templates/jdk7";
-            } else if (javadocTemplatesVersion.isAtLeast("1.4")) {
+            } else if (javadocTemplatesVersion >= 4) {
                 return "templates/jdk4";
             } else {
-                getLog().warn("Unsupported javadocVersion: " + javadocTemplatesVersion + ". Fallback to original");
+                getLog().warn("Unsupported javadocVersion: " + javadocVersion + ". Fallback to original");
                 return "templates";
             }
         }
@@ -426,13 +429,19 @@ public abstract class AbstractJxrReport extends AbstractMavenReport {
      * Sets a new value for {@code javadocTemplatesVersion}.
      */
     private void setJavadocTemplatesVersion() {
-        JavaVersion javaVersion = JavaVersion.JAVA_SPECIFICATION_VERSION;
-
         if (javadocVersion != null && !javadocVersion.isEmpty()) {
-            javadocTemplatesVersion = JavaVersion.parse(javadocVersion);
+            javadocTemplatesVersion = majorVersion(javadocVersion);
         } else {
-            javadocTemplatesVersion = javaVersion;
+            javadocTemplatesVersion = majorVersion(System.getProperty("java.specification.version"));
         }
+    }
+
+    /**
+     * The major version: 8 for {@code 1.8}, 21 for {@code 21-ea}, and 0 for a text that does not start with a number.
+     */
+    static int majorVersion(String version) {
+        Matcher matcher = MAJOR_VERSION.matcher(version);
+        return matcher.lookingAt() ? Integer.parseInt(matcher.group(1)) : 0;
     }
 
     /**

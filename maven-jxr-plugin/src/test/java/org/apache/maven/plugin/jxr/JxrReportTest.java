@@ -71,6 +71,16 @@ class JxrReportTest {
                         .toString());
     }
 
+    @Test
+    void majorVersion() {
+        assertEquals(4, AbstractJxrReport.majorVersion("1.4"));
+        assertEquals(8, AbstractJxrReport.majorVersion("1.8.0_345"));
+        assertEquals(7, AbstractJxrReport.majorVersion("7"));
+        assertEquals(10, AbstractJxrReport.majorVersion("10"));
+        assertEquals(21, AbstractJxrReport.majorVersion("21-ea"));
+        assertEquals(0, AbstractJxrReport.majorVersion("unknown"));
+    }
+
     /**
      * Test the plugin with original configuration
      */
