@@ -76,6 +76,17 @@ class JavaFileImplTest {
     }
 
     @Test
+    void classAfterAnnotationWithArray() throws IOException {
+        JavaFileImpl javaFile =
+                new JavaFileImpl(Paths.get("src/test/resources/jxr179/ClassesWithAnnotationBraces.java"), "UTF-8");
+
+        assertEquals(2, javaFile.getClassTypes().size());
+        assertEquals(
+                "ClassesWithAnnotationBraces", javaFile.getClassTypes().get(0).getName());
+        assertEquals("SecondClass", javaFile.getClassTypes().get(1).getName());
+    }
+
+    @Test
     void multiplicationInAnnotationPreservesTypeNesting(@TempDir Path directory) throws IOException {
         Path source = directory.resolve("Multiplication.java");
         Files.write(
