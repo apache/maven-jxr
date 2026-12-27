@@ -197,6 +197,9 @@ public class JavaCodeTransform implements Serializable {
      */
     private Path currentFilename = null;
 
+    /** Directory of the current HTML page, relative to which Javadoc links are resolved. */
+    private Path outputDirectory;
+
     /**
      * Revision of the currently transformed document.
      */
@@ -452,7 +455,8 @@ public class JavaCodeTransform implements Serializable {
         this.setCurrentFilename(sourcefile);
 
         // make sure that the parent directories exist...
-        Files.createDirectories(destfile.getParent());
+        outputDirectory = destfile.getParent();
+        Files.createDirectories(outputDirectory);
 
         try (Reader fr = getReader(sourcefile, inputEncoding);
                 Writer fw = getWriter(destfile, outputEncoding)) {
@@ -926,6 +930,13 @@ public class JavaCodeTransform implements Serializable {
                     fileName = jf.getFilename();
                 }
                 javadocURI = javadocURI.resolve(fileName + ".html");
+
+                // JXR may run before Javadoc. Only check individual links once the report is present.
+                if (!Files.isRegularFile(outputDirectory.resolve(javadocURI))
+                        && Files.isRegularFile(
+                                outputDirectory.resolve(javadocLinkDir).resolve("index.html"))) {
+                    return "";
+                }
 
                 String javadocHREF = "<a href=\"" + javadocURI.toString().replace('\\', '/') + "\">View Javadoc</a>";
 
