@@ -66,3 +66,5 @@ Open an issue before a larger change, and a pull request against `master`. Run `
 you push; the build checks formatting with Spotless (`mvn spotless:apply` fixes it) and license headers with
 Apache RAT. Contributions are licensed under the Apache License 2.0; regular contributors should file an
 [Individual Contributor License Agreement](https://www.apache.org/licenses/contributor-agreements.html#clas).
+
+See [AGENTS.md](AGENTS.md) for project-specific regression checks.
